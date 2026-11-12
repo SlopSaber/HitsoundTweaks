@@ -7,6 +7,15 @@ namespace HitsoundTweaks.Configuration;
 
 internal class PluginConfig
 {
+    [UIValue("keep-game-voice-limits")]
+    public virtual bool KeepGameVoiceLimits { get; set; } = false;
+
+    [UIValue("virtual-voices")]
+    public virtual int VirtualVoices { get; set; } = 128;
+
+    [UIValue("real-voices")]
+    public virtual int RealVoices { get; set; } = 64;
+
     [UIValue("ignore-saber-speed")]
     public virtual bool IgnoreSaberSpeed { get; set; } = false;
 
