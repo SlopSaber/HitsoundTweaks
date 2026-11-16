@@ -39,7 +39,7 @@ internal class Hitsound_Reliability_Patches : IAffinity
     }
 
     [AffinityTranspiler]
-    [AffinityPatch(typeof(NoteCutSoundEffect), nameof(NoteCutSoundEffect.OnLateUpdate))]
+    [AffinityPatch(typeof(NoteCutSoundEffect), Legato.Audio.HitsoundMethods.EffectLateUpdate)]
     private IEnumerable<CodeInstruction> LateUpdateTranspiler(IEnumerable<CodeInstruction> instructions)
     {
         var code = new List<CodeInstruction>(instructions);
@@ -62,7 +62,7 @@ internal class Hitsound_Reliability_Patches : IAffinity
     }
 
     [AffinityPrefix]
-    [AffinityPatch(typeof(NoteCutSoundEffect), nameof(NoteCutSoundEffect.OnLateUpdate))]
+    [AffinityPatch(typeof(NoteCutSoundEffect), Legato.Audio.HitsoundMethods.EffectLateUpdate)]
     // try scheduling playback just ahead of time
     private void Prefix(AudioSource ____audioSource, double ____startDSPTime, ref bool ____isPlaying)
     {
@@ -82,7 +82,7 @@ internal class Hitsound_Reliability_Patches : IAffinity
         }
     }
 
-    [AffinityPatch(typeof(NoteCutSoundEffect), nameof(NoteCutSoundEffect.OnLateUpdate))]
+    [AffinityPatch(typeof(NoteCutSoundEffect), Legato.Audio.HitsoundMethods.EffectLateUpdate)]
     private void Postfix(bool ____noteWasCut, AudioSource ____audioSource, bool ____goodCut, double ____startDSPTime, double ____aheadTime)
     {
         // set priority based on time relative to note time
