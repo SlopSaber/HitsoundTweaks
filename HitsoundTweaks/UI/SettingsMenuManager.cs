@@ -1,4 +1,5 @@
 using BeatSaberMarkupLanguage.Settings;
+using Legato.Presentation;
 using HitsoundTweaks.Configuration;
 using System;
 using Zenject;
@@ -21,11 +22,11 @@ public class SettingsMenuManager : IInitializable, IDisposable
 
     public void Initialize()
     {
-        bsmlSettings.AddSettingsMenu(SettingsMenuName, ResourcePath, config);
+        BsmlSettingsMenu.Add(bsmlSettings, SettingsMenuName, ResourcePath, config);
     }
 
     public void Dispose()
     {
-        bsmlSettings.RemoveSettingsMenu(SettingsMenuName);
+        BsmlSettingsMenu.Remove(bsmlSettings, config);
     }
 }
