@@ -83,7 +83,7 @@ internal class Hitsound_Reliability_Patches : IAffinity
     }
 
     [AffinityPatch(typeof(NoteCutSoundEffect), Legato.Audio.HitsoundMethods.EffectLateUpdate)]
-    private void Postfix(bool ____noteWasCut, AudioSource ____audioSource, bool ____goodCut, double ____startDSPTime, double ____aheadTime)
+    private void Postfix(bool ____noteWasCut, AudioSource ____audioSource, bool ____goodCut, double ____startDSPTime, float ____aheadTime)
     {
         // set priority based on time relative to note time
         var dspTime = AudioSettings.dspTime;
