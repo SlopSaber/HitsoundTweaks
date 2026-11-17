@@ -103,8 +103,9 @@ internal class NoteCutSoundEffect_Transform_Position_LateUpdate_Patch : IAffinit
     private void Postfix(bool ____noteWasCut, Saber ____saber, AudioSource ____audioSource, NoteCutSoundEffect
         __instance)
     {
-        // set transform position if desired
-        if (!____noteWasCut && !config.StaticSoundPos && ____audioSource.spatialize)
+        // The original update can stop or return the effect to its pool before this postfix.
+        if (__instance.isActiveAndEnabled && !____noteWasCut && !config.StaticSoundPos
+            && ____audioSource != null && ____saber != null && ____audioSource.spatialize)
         {
             __instance.transform.position = ____saber.saberBladeTopPos;
         }
