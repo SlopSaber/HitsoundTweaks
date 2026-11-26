@@ -39,7 +39,7 @@ internal class AudioTimeSyncController_dspTimeOffset_Patch : IAffinity
         }
 
         // Keep the original `dspTimeOffset` during recording
-        if (Time.captureFramerate != 0) {
+        if (Time.captureFramerate != 0 || ____audioSource == null || ____audioSource.clip == null || ____timeScale <= 0f) {
             return;
         }
 

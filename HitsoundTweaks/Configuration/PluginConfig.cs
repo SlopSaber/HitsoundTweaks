@@ -34,6 +34,14 @@ internal class PluginConfig
     [UIValue("enable-chain-element-hitsounds")]
     public virtual bool EnableChainElementHitsounds { get; set; } = false;
 
+    [UIValue("chain-support")]
+    public bool ChainSupport =>
+#if LEGATO_BEFORE_MULTIPLAYER
+        false;
+#else
+        true;
+#endif
+
     [UIValue("chain-element-volume-multiplier")]
     public virtual float ChainElementVolumeMultiplier { get; set; } = 0.8f;
 }

@@ -1,6 +1,7 @@
 ﻿using HitsoundTweaks.Configuration;
 using SiraUtil.Affinity;
 
+#if !LEGATO_BEFORE_MULTIPLAYER
 namespace HitsoundTweaks.HarmonyPatches;
 
 /*
@@ -46,3 +47,4 @@ internal class NoteCutSoundEffect_Chain_Element_Volume_Multiplier_Patch : IAffin
         }
     }
 }
+#endif

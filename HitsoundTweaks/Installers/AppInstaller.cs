@@ -21,7 +21,9 @@ public class AppInstaller : Installer
 
         Container.BindInterfacesTo<AudioTimeSyncController_dspTimeOffset_Patch>().AsSingle();
         Container.BindInterfacesTo<Hitsound_Reliability_Patches>().AsSingle();
+#if !LEGATO_BEFORE_MULTIPLAYER
         Container.BindInterfacesTo<NoteCutSoundEffectManager_Proximity_Check_Patch>().AsSingle();
+#endif
         Container.BindInterfacesTo<Early_Note_Spawn_Fix>().AsSingle();
         Container.Install<PlayerInstaller>();
     }

@@ -7,8 +7,8 @@
 		<toggle-setting text='Hitsound Spatialization' hover-hint='When disabled, hitsounds will be played as-is without further processing, instead of being spatialized.' value='enable-spatialization'></toggle-setting>
 		<slider-setting text='Random Pitch (min)' hover-hint='The minimum value for randomized hitsound pitch. If minimum and maximum are equal, hitsound pitch is not randomized.' show-buttons='true' min='0' max='2' increment='0.05' value='random-pitch-min'></slider-setting>
 		<slider-setting text='Random Pitch (max)' hover-hint='The maximum value for randomized hitsound pitch. If minimum and maximum are equal, hitsound pitch is not randomized.' show-buttons='true' min='0' max='2' increment='0.05' value='random-pitch-max'></slider-setting>
-		<toggle-setting text='Enable Chain Element Hitsounds' hover-hint='When enabled, hitsounds will be played for chain elements.' value='enable-chain-element-hitsounds'></toggle-setting>
-		<slider-setting text='Chain Volume Multiplier' hover-hint='Volume multiplier used for chain element hitsounds.' show-buttons='true' min='0' max='2' increment='0.05' value='chain-element-volume-multiplier'></slider-setting>
+		<toggle-setting text='Enable Chain Element Hitsounds' hover-hint='When enabled, hitsounds will be played for chain elements.' value='enable-chain-element-hitsounds' active='~chain-support'></toggle-setting>
+		<slider-setting text='Chain Volume Multiplier' hover-hint='Volume multiplier used for chain element hitsounds.' show-buttons='true' min='0' max='2' increment='0.05' value='chain-element-volume-multiplier' active='~chain-support'></slider-setting>
 		<text text='Audio Voice Limits (after restart)' font-size='4'/>
 		<toggle-setting text='Keep Game Voice Limits' hover-hint='Skip the voice-limit override and retain the current audio configuration after restart.' value='keep-game-voice-limits'/>
 		<increment-setting text='Virtual Voices' hover-hint='Maximum managed sounds when the override is enabled. Changes apply after restarting Beat Saber.' min='1' max='256' increment='1' integer-only='true' value='virtual-voices'/>

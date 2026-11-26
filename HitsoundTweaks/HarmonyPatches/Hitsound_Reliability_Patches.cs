@@ -15,6 +15,22 @@ namespace HitsoundTweaks.HarmonyPatches;
  */
 internal class Hitsound_Reliability_Patches : IAffinity
 {
+#if LEGATO_BEFORE_MULTIPLAYER
+    [AffinityPrefix]
+    [AffinityPatch(typeof(NoteCutSoundEffect), nameof(NoteCutSoundEffect.Init))]
+    private void ResetPlayback(ref bool ____isPlaying)
+    {
+        ____isPlaying = false;
+    }
+
+    [AffinityPostfix]
+    [AffinityPatch(typeof(NoteCutSoundEffect), nameof(NoteCutSoundEffect.ResumePlaying))]
+    private void MarkResumed(ref bool ____isPlaying)
+    {
+        ____isPlaying = true;
+    }
+#endif
+
     [AffinityTranspiler]
     [AffinityPatch(typeof(NoteCutSoundEffect), nameof(NoteCutSoundEffect.Init))]
     private IEnumerable<CodeInstruction> InitTranspiler(IEnumerable<CodeInstruction> instructions)
@@ -64,10 +80,19 @@ internal class Hitsound_Reliability_Patches : IAffinity
     [AffinityPrefix]
     [AffinityPatch(typeof(NoteCutSoundEffect), Legato.Audio.HitsoundMethods.EffectLateUpdate)]
     // try scheduling playback just ahead of time
-    private void Prefix(AudioSource ____audioSource, double ____startDSPTime, ref bool ____isPlaying)
+    private void Prefix(AudioSource ____audioSource, double ____startDSPTime, ref bool ____isPlaying
+#if LEGATO_BEFORE_MULTIPLAYER
+        , bool ____paused, double ____endDSPtime
+#endif
+    )
     {
         const double scheduleAheadTime = 0.05;
-        if (!____isPlaying && ____startDSPTime - AudioSettings.dspTime < scheduleAheadTime)
+        var dspTime = AudioSettings.dspTime;
+#if LEGATO_BEFORE_MULTIPLAYER
+        if (____paused || ____audioSource == null || dspTime >= ____endDSPtime)
+            return;
+#endif
+        if (!____isPlaying && ____startDSPTime - dspTime < scheduleAheadTime)
         {
             // this is extremely hacky, absolutely terrible, and I shouldn't be doing this
             // but I have to keep track of state somewhere, and this seems to be unused
@@ -77,14 +102,29 @@ internal class Hitsound_Reliability_Patches : IAffinity
             if (!____audioSource.isPlaying)
             {
                 ____audioSource.timeSamples = 0;
+#if LEGATO_BEFORE_MULTIPLAYER
+                if (____startDSPTime <= dspTime)
+                    ____audioSource.Play();
+                else
+                    ____audioSource.PlayScheduled(____startDSPTime);
+#else
                 ____audioSource.PlayScheduled(____startDSPTime);
+#endif
             }
         }
     }
 
     [AffinityPatch(typeof(NoteCutSoundEffect), Legato.Audio.HitsoundMethods.EffectLateUpdate)]
-    private void Postfix(bool ____noteWasCut, AudioSource ____audioSource, bool ____goodCut, double ____startDSPTime, float ____aheadTime)
+    private void Postfix(bool ____noteWasCut, AudioSource ____audioSource, bool ____goodCut, double ____startDSPTime, float ____aheadTime
+#if LEGATO_BEFORE_MULTIPLAYER
+        , NoteCutSoundEffect __instance, bool ____paused
+#endif
+    )
     {
+#if LEGATO_BEFORE_MULTIPLAYER
+        if (____paused || ____audioSource == null || !__instance.isActiveAndEnabled)
+            return;
+#endif
         // set priority based on time relative to note time
         var dspTime = AudioSettings.dspTime;
         var noteTime = ____startDSPTime + ____aheadTime;

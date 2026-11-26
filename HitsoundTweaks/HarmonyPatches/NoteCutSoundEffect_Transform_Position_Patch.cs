@@ -45,10 +45,17 @@ internal class NoteCutSoundEffect_Transform_Position_NoteWasCut_Patch : IAffinit
 
     // set transform position if desired
     [AffinityPatch(typeof(NoteCutSoundEffect), nameof(NoteCutSoundEffect.NoteWasCut))]
+#if LEGATO_BEFORE_MULTIPLAYER
+    private void Postfix(NoteCutSoundEffect __instance, AudioSource ____audioSource, NoteData ____noteData,
+        bool ____goodCut, INoteController noteController, NoteCutInfo noteCutInfo)
+    {
+        if (____noteData == null || ____noteData.id != noteController.noteData.id)
+#else
     private void Postfix(NoteCutSoundEffect __instance, AudioSource ____audioSource, NoteController
         ____noteController, bool ____goodCut, NoteController noteController, in NoteCutInfo noteCutInfo)
     {
         if (____noteController != noteController)
+#endif
         {
             return;
         }

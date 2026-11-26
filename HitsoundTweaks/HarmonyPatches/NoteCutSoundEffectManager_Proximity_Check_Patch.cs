@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Reflection.Emit;
 using UnityEngine;
 
+#if !LEGATO_BEFORE_MULTIPLAYER
 namespace HitsoundTweaks.HarmonyPatches;
 
 /*
@@ -109,3 +110,4 @@ internal class NoteCutSoundEffectManager_Proximity_Check_Patch : IAffinity
         }
     }
 }
+#endif

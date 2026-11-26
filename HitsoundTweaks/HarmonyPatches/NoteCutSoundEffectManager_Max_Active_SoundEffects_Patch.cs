@@ -18,6 +18,16 @@ internal class NoteCutSoundEffectManager_Max_Active_SoundEffects_Patch : IAffini
     private IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         var code = new List<CodeInstruction>(instructions);
+#if LEGATO_BEFORE_MULTIPLAYER
+        var count = AccessTools.PropertyGetter(typeof(HashSet<NoteCutSoundEffect>), "Count");
+        for (int i = 0; i + 1 < code.Count; i++)
+        {
+            if (!code[i].Calls(count) || code[i + 1].opcode != OpCodes.Ldc_I4_S || System.Convert.ToInt32(code[i + 1].operand) != 64) continue;
+            code[i + 1].opcode = OpCodes.Ldc_I4;
+            code[i + 1].operand = int.MaxValue;
+            break;
+        }
+#else
 
         for (int i = 0; i < code.Count - 1; i++)
         {
@@ -30,6 +40,7 @@ internal class NoteCutSoundEffectManager_Max_Active_SoundEffects_Patch : IAffini
                 break;
             }
         }
+#endif
         return code;
     }
 }

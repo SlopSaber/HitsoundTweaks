@@ -12,8 +12,12 @@ public class PlayerInstaller : Installer
         Container.BindInterfacesTo<NoteCutSoundEffect_Transform_Position_Init_Patch>().AsSingle();
         Container.BindInterfacesTo<NoteCutSoundEffect_Transform_Position_NoteWasCut_Patch>().AsSingle();
         Container.BindInterfacesTo<NoteCutSoundEffect_Transform_Position_LateUpdate_Patch>().AsSingle();
+#if !LEGATO_BEFORE_MULTIPLAYER
         Container.BindInterfacesTo<NoteCutSoundEffectManager_Chain_Element_Hitsound_Patch>().AsSingle();
+#endif
         Container.BindInterfacesTo<NoteCutSoundEffectManager_Max_Active_SoundEffects_Patch>().AsSingle();
+#if !LEGATO_BEFORE_MULTIPLAYER
         Container.BindInterfacesTo<NoteCutSoundEffect_Chain_Element_Volume_Multiplier_Patch>().AsSingle();
+#endif
     }
 }

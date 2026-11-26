@@ -21,6 +21,65 @@ internal class NoteCutSoundEffect_Random_Pitch_Patch : IAffinity
         this.config = config;
     }
 
+#if LEGATO_BEFORE_MULTIPLAYER
+    [AffinityTranspiler]
+    [AffinityPatch(typeof(NoteCutSoundEffect), nameof(NoteCutSoundEffect.Init))]
+    [AffinityPatch(typeof(NoteCutSoundEffect), "NoteWasCut")]
+    private IEnumerable<CodeInstruction> PreserveSourcePitch(IEnumerable<CodeInstruction> instructions)
+    {
+        var code = new List<CodeInstruction>(instructions);
+        var source = AccessTools.Field(typeof(NoteCutSoundEffect), "_audioSource");
+        var pitchGetter = AccessTools.PropertyGetter(typeof(AudioSource), nameof(AudioSource.pitch));
+        var pitchSetter = AccessTools.PropertySetter(typeof(AudioSource), nameof(AudioSource.pitch));
+        var randomRange = AccessTools.Method(typeof(Random), nameof(Random.Range), new[] { typeof(float), typeof(float) });
+
+        for (int i = 2; i < code.Count - 1; i++)
+        {
+            if (code[i + 1].opcode != OpCodes.Callvirt || !Equals(code[i + 1].operand, pitchSetter))
+                continue;
+
+            if (code[i].opcode == OpCodes.Ldc_R4 && Equals(code[i].operand, 1f) &&
+                code[i - 1].opcode == OpCodes.Ldfld && Equals(code[i - 1].operand, source) &&
+                code[i - 2].opcode == OpCodes.Ldarg_0)
+            {
+                ReplaceInstruction(code[i - 2], OpCodes.Nop);
+                ReplaceInstruction(code[i - 1], OpCodes.Nop);
+                ReplaceInstruction(code[i], OpCodes.Nop);
+                ReplaceInstruction(code[i + 1], OpCodes.Nop);
+                break;
+            }
+
+            if (code[i].opcode == OpCodes.Call && Equals(code[i].operand, randomRange) &&
+                code[i - 1].opcode == OpCodes.Ldc_R4 && Equals(code[i - 1].operand, 1.2f) &&
+                code[i - 2].opcode == OpCodes.Ldc_R4 && Equals(code[i - 2].operand, 0.9f))
+            {
+                ReplaceInstruction(code[i - 2], OpCodes.Dup);
+                ReplaceInstruction(code[i - 1], OpCodes.Nop);
+                ReplaceInstruction(code[i], OpCodes.Callvirt, pitchGetter);
+                break;
+            }
+        }
+
+        return code;
+    }
+
+    private static void ReplaceInstruction(CodeInstruction instruction, OpCode opcode, object operand = null)
+    {
+        instruction.opcode = opcode;
+        instruction.operand = operand;
+    }
+
+    [AffinityPrefix]
+    [AffinityPatch(typeof(NoteCutSoundEffect), nameof(NoteCutSoundEffect.Init))]
+    private void Prefix(ref float aheadTime, AudioSource ____audioSource)
+    {
+        const float hitsoundAlignOffset = 0.185f;
+        var randomPitch = Mathf.Max(0.01f, Random.Range(config.RandomPitchMin, config.RandomPitchMax));
+        var sfxLatency = config.EnableSpatialization ? aheadTime - hitsoundAlignOffset : 0f;
+        ____audioSource.pitch = randomPitch;
+        aheadTime = hitsoundAlignOffset / randomPitch + sfxLatency;
+    }
+#else
     [AffinityTranspiler]
     [AffinityPatch(typeof(NoteCutSoundEffect), nameof(NoteCutSoundEffect.Init))]
     private IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
@@ -58,4 +117,5 @@ internal class NoteCutSoundEffect_Random_Pitch_Patch : IAffinity
         ____pitch = randomPitch;
         aheadTime = (hitsoundAlignOffset / randomPitch + sfxLatency) * randomPitch;
     }
+#endif
 }
