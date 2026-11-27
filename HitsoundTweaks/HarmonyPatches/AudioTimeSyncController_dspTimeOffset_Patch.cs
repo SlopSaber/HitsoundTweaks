@@ -1,6 +1,9 @@
 ﻿using SiraUtil.Affinity;
 using System;
 using UnityEngine;
+#if LEGATO_EARLY_STANDARD_MAPS
+using DoubleVariableSetter = DoubleSO;
+#endif
 
 namespace HitsoundTweaks.HarmonyPatches;
 
@@ -37,7 +40,11 @@ internal class AudioTimeSyncController_dspTimeOffset_Patch : IAffinity
             return;
 
         double target = AudioSettings.dspTime - ____audioSource.timeSamples / (double)____audioSource.clip.frequency;
+#if LEGATO_EARLY_STANDARD_MAPS
+        ____dspTimeOffset.value = CorrectOffset(target);
+#else
         ____dspTimeOffset.SetValue(CorrectOffset(target));
+#endif
     }
 #else
     [AffinityPatch(typeof(AudioTimeSyncController), nameof(AudioTimeSyncController.Update))]
