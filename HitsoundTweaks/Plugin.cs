@@ -1,4 +1,4 @@
-﻿using HitsoundTweaks.Configuration;
+using HitsoundTweaks.Configuration;
 using HitsoundTweaks.Installers;
 using IPA;
 using IPA.Config;
@@ -34,6 +34,6 @@ public class Plugin
         zenjector.Install<PlayerInstaller>(Location.GameCore);
 #endif
         zenjector.Install<AppInstaller>(Location.App, pluginConfig);
-        zenjector.Install<MenuInstaller>(Location.Menu);
+        zenjector.Install<Installers.MenuInstaller>(Location.Menu);
     }
 }
