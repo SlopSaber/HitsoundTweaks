@@ -22,15 +22,27 @@ internal class AudioTimeSyncController_dspTimeOffset_Patch : IAffinity
 
     private double dspTimeOffset = 0;
 
+#if LEGATO_EARLY_SCENE_SETUP
+    [AffinityPatch(typeof(AudioTimeSyncController), "StartSong")]
+    private void ResetClock()
+    {
+        firstCorrectionDone = false;
+    }
+
+    [AffinityPatch(typeof(AudioTimeSyncController), "Update")]
+    private void Postfix(AudioSource ____audioSource, DoubleVariableSetter ____dspTimeOffset, bool ____audioStarted)
+    {
+        if (!____audioStarted || Time.captureFramerate != 0 || ____audioSource == null ||
+            !____audioSource.isPlaying || ____audioSource.clip == null || ____dspTimeOffset == null)
+            return;
+
+        double target = AudioSettings.dspTime - ____audioSource.timeSamples / (double)____audioSource.clip.frequency;
+        ____dspTimeOffset.SetValue(CorrectOffset(target));
+    }
+#else
     [AffinityPatch(typeof(AudioTimeSyncController), nameof(AudioTimeSyncController.Update))]
     private void Postfix(ref double ____dspTimeOffset, AudioSource ____audioSource, float ____timeScale, NativeAudioState ____state)
     {
-        const double maxDiscrepancy = 0.05;
-
-        // the cumulative average trends towards a consistent slightly desynced value, which this offset compensates for
-        // this value works well at both 90 and 60 fps, so I'm assuming it's independent of framerate
-        const double syncOffset = -0.0043;
-
         if (____state == NativeAudioState.Stopped)
         {
             firstCorrectionDone = false; // easiest way to reset this flag, Update is reliably called at least a few frames before playback starts
@@ -45,6 +57,14 @@ internal class AudioTimeSyncController_dspTimeOffset_Patch : IAffinity
 
         var audioTime = ____audioSource.timeSamples / (double)____audioSource.clip.frequency;
         var targetOffset = AudioSettings.dspTime - (audioTime / (double)____timeScale);
+        ____dspTimeOffset = CorrectOffset(targetOffset);
+    }
+#endif
+
+    private double CorrectOffset(double targetOffset)
+    {
+        const double maxDiscrepancy = 0.05;
+        const double syncOffset = -0.0043;
 
         if (!firstCorrectionDone || Math.Abs(averageOffset - targetOffset) > maxDiscrepancy)
         {
@@ -70,6 +90,6 @@ internal class AudioTimeSyncController_dspTimeOffset_Patch : IAffinity
             }
         }
 
-        ____dspTimeOffset = dspTimeOffset;
+        return dspTimeOffset;
     }
 }

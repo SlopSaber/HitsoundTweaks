@@ -17,6 +17,9 @@ public class AppInstaller : Installer
     {
         Container.BindInstance(config).AsSingle();
 
+#if LEGATO_EARLY_SCENE_SETUP
+        Container.Bind<IInitializable>().To<AudioSettingsVoicesManager>().AsSingle();
+#else
         Container.BindInterfacesAndSelfTo<AudioSettingsVoicesManager>().AsSingle();
 
         Container.BindInterfacesTo<AudioTimeSyncController_dspTimeOffset_Patch>().AsSingle();
@@ -26,5 +29,6 @@ public class AppInstaller : Installer
 #endif
         Container.BindInterfacesTo<Early_Note_Spawn_Fix>().AsSingle();
         Container.Install<PlayerInstaller>();
+#endif
     }
 }

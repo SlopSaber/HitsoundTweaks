@@ -173,8 +173,15 @@
     <LegatoEnableAutoAdapters>false</LegatoEnableAutoAdapters>
     <LegatoManifestFile>manifest.json</LegatoManifestFile>
   </PropertyGroup>
+  <ItemGroup Condition="'$(LegatoTargetVersion)' == '0.11.1'">
+    <Compile Remove="HarmonyPatches\Chain_Element_Hitsound_Patch.cs;HarmonyPatches\Early_Note_Spawn_Fix.cs;HarmonyPatches\Hitsound_Reliability_Patches.cs;HarmonyPatches\NoteCutSoundEffectManager_*.cs;HarmonyPatches\NoteCutSoundEffect_Misc_Patches.cs;HarmonyPatches\NoteCutSoundEffect_Random_Pitch_Patch.cs;HarmonyPatches\NoteCutSoundEffect_Transform_Position_Patch.cs" />
+    <Reference Remove="BeatmapCore;BGLib.UnityExtension;GameplayCore;netstandard;Zenject;Zenject-usage" />
+    <Reference Include="Zenject" HintPath="$(GameDirectory)\Mods\Libraries\Zenject.dll" Private="false" />
+    <Reference Include="Zenject-usage" HintPath="$(GameDirectory)\Mods\Libraries\Zenject-usage.dll" Private="false" />
+  </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.139" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.139" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' != '0.11.1'" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.254" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '0.11.1'" />
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <Import Project="..\BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />

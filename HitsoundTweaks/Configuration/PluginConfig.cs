@@ -36,7 +36,7 @@ internal class PluginConfig
 
     [UIValue("chain-support")]
     public bool ChainSupport =>
-#if LEGATO_BEFORE_MULTIPLAYER
+#if LEGATO_BEFORE_MULTIPLAYER || LEGATO_EARLY_SCENE_SETUP
         false;
 #else
         true;

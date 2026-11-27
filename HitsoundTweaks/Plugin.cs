@@ -14,6 +14,9 @@ public class Plugin
 {
     internal static IPALogger Log { get; private set; }
     internal static Assembly ExecutingAssembly { get; } = Assembly.GetExecutingAssembly();
+#if LEGATO_EARLY_SCENE_SETUP
+    internal static PluginConfig EarlyConfig { get; private set; }
+#endif
 
     [Init]
     /// <summary>
@@ -26,6 +29,10 @@ public class Plugin
         Log = logger;
         var pluginConfig = config.Generated<PluginConfig>();
 
+#if LEGATO_EARLY_SCENE_SETUP
+        EarlyConfig = pluginConfig;
+        zenjector.Install<PlayerInstaller>(Location.GameCore);
+#endif
         zenjector.Install<AppInstaller>(Location.App, pluginConfig);
         zenjector.Install<MenuInstaller>(Location.Menu);
     }
